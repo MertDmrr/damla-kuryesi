@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}} · Damla</title>
+    <link rel="icon" href="logo.png">
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; background: #0d47a1; font-family: "Trebuchet MS", Arial, sans-serif; overflow: hidden; }
+      #frame { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 30%, #29b6f6 0%, #0d47a1 70%); }
+      #unity-canvas { width: 100%; height: 100%; max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); background: #7ec8f2; display: block; outline: none; }
+      #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; gap: 18px; background: radial-gradient(circle at 50% 30%, #29b6f6 0%, #0d47a1 70%); transition: opacity .4s; }
+      #loader img { width: 150px; height: 150px; animation: bob 1.6s ease-in-out infinite; }
+      #loader h1 { margin: 0; font-size: 42px; letter-spacing: 2px; text-shadow: 0 3px 0 #0a3570; }
+      #loader p { margin: 0; opacity: .85; }
+      #bottle { width: 64px; height: 120px; border: 5px solid #fff; border-radius: 14px 14px 18px 18px; position: relative; overflow: hidden; }
+      #bottle::before { content: ""; position: absolute; top: -5px; left: 18px; width: 18px; height: 10px; background: #fff; border-radius: 3px; }
+      #fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(#81d4fa, #1e88e5); transition: height .2s; }
+      #pct { font-size: 22px; font-weight: bold; }
+      @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+    </style>
+  </head>
+  <body>
+    <div id="frame">
+      <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
+    </div>
+    <div id="loader">
+      <img src="logo.png" alt="Damla">
+      <h1>DAMLA KURYESİ</h1>
+      <div id="bottle"><div id="fill"></div></div>
+      <div id="pct">%0</div>
+      <p>Tank dolduruluyor... Pınardan kapına, damlası damlasına!</p>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      };
+      var fill = document.querySelector("#fill");
+      var pct = document.querySelector("#pct");
+      var loader = document.querySelector("#loader");
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          var p = Math.round(progress * 100);
+          fill.style.height = p + "%";
+          pct.textContent = "%" + p;
+        }).then(function () {
+          loader.style.opacity = 0;
+          setTimeout(function () { loader.style.display = "none"; canvas.focus(); }, 450);
+        }).catch(function (message) {
+          alert(message);
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

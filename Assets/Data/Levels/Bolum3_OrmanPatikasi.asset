@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c1e4565f70c43f1950918c7ffed051, type: 3}
+  m_Name: Bolum3_OrmanPatikasi
+  m_EditorClassIdentifier: Assembly-CSharp::DamlaKuryesi.LevelData
+  levelNumber: 3
+  levelName: "Orman Patikas\u0131"
+  customerName: "Orman Kamp\u0131"
+  description: "S\u0131k ormanda dik yoku\u015Flar ve iki rampa. Kamp\xE7\u0131lar
+    temiz su bekliyor."
+  difficulty: 3
+  length: 360
+  seed: 37
+  octaves:
+  - {x: 4.8, y: 38}
+  - {x: 1.5, y: 12}
+  - {x: 0.35, y: 4}
+  bumpAmplitude: 0.25
+  bumpWavelength: 2.2
+  trend: 0
+  maxSlope: 0.62
+  features:
+  - type: 1
+    x: 120
+    width: 12
+    height: 2.2
+  - type: 3
+    x: 200
+    width: 30
+    height: 0.18
+  - type: 1
+    x: 270
+    width: 14
+    height: 2.6
+  iceZones: []
+  minWater: 0.5
+  starThresholds: {x: 0.5, y: 0.7, z: 0.85}
+  parTime: 56
+  startFuel: 100
+  coinClusters:
+  - {x: 50, y: 1}
+  - {x: 137, y: 2.5}
+  - {x: 215, y: 1.1}
+  - {x: 289, y: 2.8}
+  - {x: 330, y: 1}
+  coinsPerCluster: 5
+  fuelCans:
+  - 130
+  - 250
+  billboards:
+  - 90
+  - 180
+  - 310
+  mission: 2
+  missionValue: 0
+  missionText: "T\xFCm reklam panolar\u0131n\u0131 yak"
+  skyTop: {r: 0.42352942, g: 0.7019608, b: 0.8509804, a: 1}
+  skyBottom: {r: 0.8117647, g: 0.91764706, b: 0.8509804, a: 1}
+  groundTop: {r: 0.41960785, g: 0.3137255, b: 0.21960784, a: 1}
+  groundBottom: {r: 0.24705882, g: 0.18039216, b: 0.12941177, a: 1}
+  edgeColor: {r: 0.24313726, g: 0.60784316, b: 0.30980393, a: 1}
+  iceColor: {r: 0.75, g: 0.91, b: 1, a: 1}
+  farTint: {r: 1, g: 1, b: 1, a: 1}
+  nearTint: {r: 1, g: 1, b: 1, a: 1}
+  skySprite: {fileID: 21300000, guid: 554824528e2584bc484b9aab8c255f13, type: 3}
+  farSprite: {fileID: 21300000, guid: 6527c9951c6374e41b675a88718f44cb, type: 3}
+  nearSprite: {fileID: 21300000, guid: e3284549b096d4240a95cc298b3fad51, type: 3}
+  customerSprite: {fileID: 21300000, guid: d5bbc4742af63406485d4c7d4f98b352, type: 3}
+  decorations:
+  - {fileID: 21300000, guid: 53c8efbbab8ea47898c1299715392ff0, type: 3}
+  - {fileID: 21300000, guid: 53c8efbbab8ea47898c1299715392ff0, type: 3}
+  - {fileID: 21300000, guid: a5d86e1f8d51641618f425f6c1afe990, type: 3}
+  - {fileID: 21300000, guid: 3e4b6d6476e4d4030ab452a23185613b, type: 3}
+  - {fileID: 21300000, guid: acc0447e8aa504045bbab0ab31dc93a9, type: 3}
+  decorationSpacing: 6
+  snow: 0

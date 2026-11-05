@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c1e4565f70c43f1950918c7ffed051, type: 3}
+  m_Name: Bolum5_ZirveOteli
+  m_EditorClassIdentifier: Assembly-CSharp::DamlaKuryesi.LevelData
+  levelNumber: 5
+  levelName: Zirve Oteli
+  customerName: Zirve Oteli
+  description: "Karl\u0131 da\u011F yolu, buzlu b\xF6l\xFCmler ve en sonda dik Zirve
+    Rampas\u0131. Damla'n\u0131n en zorlu teslimat\u0131!"
+  difficulty: 5
+  length: 480
+  seed: 71
+  octaves:
+  - {x: 6.5, y: 40}
+  - {x: 2.2, y: 12}
+  - {x: 0.4, y: 3.5}
+  bumpAmplitude: 0.22
+  bumpWavelength: 1.9
+  trend: 0.05
+  maxSlope: 0.9
+  features:
+  - type: 1
+    x: 110
+    width: 14
+    height: 2.2
+  - type: 3
+    x: 230
+    width: 30
+    height: 0.2
+  - type: 0
+    x: 400
+    width: 50
+    height: 12
+  iceZones:
+  - {x: 170, y: 200}
+  - {x: 300, y: 330}
+  minWater: 0.5
+  starThresholds: {x: 0.5, y: 0.65, z: 0.8}
+  parTime: 85
+  startFuel: 100
+  coinClusters:
+  - {x: 60, y: 1}
+  - {x: 129, y: 2.8}
+  - {x: 185, y: 1}
+  - {x: 245, y: 1.1}
+  - {x: 315, y: 1}
+  - {x: 425, y: 1.2}
+  coinsPerCluster: 5
+  fuelCans:
+  - 150
+  - 290
+  - 400
+  billboards:
+  - 90
+  - 210
+  - 350
+  - 460
+  mission: 1
+  missionValue: 0.7
+  missionText: "Suyun en az %70'ini zirveye ula\u015Ft\u0131r"
+  skyTop: {r: 0.36078432, g: 0.54509807, b: 0.8392157, a: 1}
+  skyBottom: {r: 0.8901961, g: 0.9490196, b: 0.99215686, a: 1}
+  groundTop: {r: 0.5411765, g: 0.59607846, b: 0.65882355, a: 1}
+  groundBottom: {r: 0.3372549, g: 0.3764706, b: 0.41960785, a: 1}
+  edgeColor: {r: 0.9607843, g: 0.98039216, b: 1, a: 1}
+  iceColor: {r: 0.7490196, g: 0.9137255, b: 1, a: 1}
+  farTint: {r: 1, g: 1, b: 1, a: 1}
+  nearTint: {r: 1, g: 1, b: 1, a: 1}
+  skySprite: {fileID: 21300000, guid: 82ee241003b794f2c8c48a8cee7e335a, type: 3}
+  farSprite: {fileID: 21300000, guid: 8f578a1954cd6419ab5423984c8c574b, type: 3}
+  nearSprite: {fileID: 21300000, guid: 47757764168d04e019dcb2f7351b9047, type: 3}
+  customerSprite: {fileID: 21300000, guid: 1aa55c2254efc4ebc80dd7f543ad90a7, type: 3}
+  decorations:
+  - {fileID: 21300000, guid: e16853d41153c4061a292a5083419553, type: 3}
+  - {fileID: 21300000, guid: e16853d41153c4061a292a5083419553, type: 3}
+  - {fileID: 21300000, guid: acc0447e8aa504045bbab0ab31dc93a9, type: 3}
+  decorationSpacing: 7
+  snow: 1

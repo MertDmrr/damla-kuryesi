@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c1e4565f70c43f1950918c7ffed051, type: 3}
+  m_Name: Bolum2_KoyYolu
+  m_EditorClassIdentifier: Assembly-CSharp::DamlaKuryesi.LevelData
+  levelNumber: 2
+  levelName: "K\xF6y Yolu"
+  customerName: "K\xF6y F\u0131r\u0131n\u0131"
+  description: "Ta\u015Fl\u0131 k\xF6y yolu ve ilk rampa. F\u0131r\u0131n\u0131n
+    hamuru Damla suyunu bekliyor!"
+  difficulty: 2
+  length: 300
+  seed: 23
+  octaves:
+  - {x: 3.4, y: 40}
+  - {x: 1.1, y: 13}
+  bumpAmplitude: 0.18
+  bumpWavelength: 2.6
+  trend: 0
+  maxSlope: 0.48
+  features:
+  - type: 3
+    x: 130
+    width: 26
+    height: 0.14
+  - type: 1
+    x: 205
+    width: 12
+    height: 1.8
+  iceZones: []
+  minWater: 0.45
+  starThresholds: {x: 0.45, y: 0.7, z: 0.88}
+  parTime: 46
+  startFuel: 100
+  coinClusters:
+  - {x: 40, y: 1}
+  - {x: 95, y: 1}
+  - {x: 170, y: 1}
+  - {x: 223, y: 2.4}
+  - {x: 265, y: 1}
+  coinsPerCluster: 5
+  fuelCans:
+  - 150
+  billboards:
+  - 70
+  - 180
+  - 250
+  mission: 1
+  missionValue: 0.85
+  missionText: Suyun en az %85'ini teslim et
+  skyTop: {r: 0.56078434, g: 0.8156863, b: 0.9607843, a: 1}
+  skyBottom: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+  groundTop: {r: 0.6313726, g: 0.47058824, b: 0.3529412, a: 1}
+  groundBottom: {r: 0.41960785, g: 0.29803923, b: 0.21176471, a: 1}
+  edgeColor: {r: 0.6117647, g: 0.79607844, b: 0.35686275, a: 1}
+  iceColor: {r: 0.75, g: 0.91, b: 1, a: 1}
+  farTint: {r: 1, g: 1, b: 1, a: 1}
+  nearTint: {r: 1, g: 1, b: 1, a: 1}
+  skySprite: {fileID: 21300000, guid: e37c9e6104b8c4f30b2a0e6d0d843ae6, type: 3}
+  farSprite: {fileID: 21300000, guid: 4523ca488b0c4470cb83eed0b224b318, type: 3}
+  nearSprite: {fileID: 21300000, guid: 8e5f5e278e3a54f9494d3a0c11d5bbb4, type: 3}
+  customerSprite: {fileID: 21300000, guid: f12d38b9f098f4f418ee0e7a2767d9d5, type: 3}
+  decorations:
+  - {fileID: 21300000, guid: a5d86e1f8d51641618f425f6c1afe990, type: 3}
+  - {fileID: 21300000, guid: f4a957e1609854b79a56dc3f80a60987, type: 3}
+  - {fileID: 21300000, guid: 3e4b6d6476e4d4030ab452a23185613b, type: 3}
+  decorationSpacing: 8
+  snow: 0

@@ -1,0 +1,31 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DamlaKuryesi
+{
+    /// <summary>Marka Bilinirliği çubuğu ve Damla Puanı göstergesi (menü ve bölüm seçiminde).</summary>
+    public class BrandBarUI : MonoBehaviour
+    {
+        public Text titleText;
+        public Image fill;
+        public Text valueText;
+        public Text damlaText;
+
+        void OnEnable() { Refresh(); }
+
+        public void Refresh()
+        {
+            var d = SaveSystem.Data;
+            if (titleText != null) titleText.text = "Marka: " + BrandSystem.Title(d.brandPoints);
+            if (fill != null) fill.fillAmount = BrandSystem.Progress(d.brandPoints);
+            if (valueText != null)
+            {
+                int lv = BrandSystem.Level(d.brandPoints);
+                valueText.text = lv >= BrandSystem.Thresholds.Length - 1
+                    ? d.brandPoints + " (EN ÜST)"
+                    : d.brandPoints + " / " + BrandSystem.NextThreshold(d.brandPoints);
+            }
+            if (damlaText != null) damlaText.text = d.damla.ToString();
+        }
+    }
+}
