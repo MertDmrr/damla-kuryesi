@@ -1,4 +1,6 @@
-<p align="center"><img src="docs/logo.png" alt="Damla Kuryesi" width="360"></p>
+<p align="center"><img src="docs/logo.png" alt="Damla Kuryesi logo" width="120"></p>
+
+# Damla Kuryesi
 
 **English** | [Türkçe](README.tr.md)
 
