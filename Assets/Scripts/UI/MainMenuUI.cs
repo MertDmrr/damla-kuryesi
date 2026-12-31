@@ -92,7 +92,7 @@ namespace DamlaKuryesi
             if (settings != null && settings.panel != null) settings.panel.HideImmediate();
 
             if (creditsText != null)
-                creditsText.text = GameConstants.Developer + " · " + GameConstants.StudentNo + "   |   v" + GameConstants.Version;
+                creditsText.text = GameConstants.Developer + "   |   v" + GameConstants.Version;
             if (tipText != null) tipText.text = Tips[Random.Range(0, Tips.Length)];
             Refresh();
 

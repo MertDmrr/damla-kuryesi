@@ -764,7 +764,7 @@ namespace DamlaKuryesi.EditorTools
 "• Kayıp/kaçınma: su eşiğinin altına düşünce sipariş iptali\n\n" +
 "<size=34><b>Marka Bilinirliği</b></size>\n" +
 "Teslim edilen su, yanan reklam panoları ve yıldızlar marka puanı kazandırır. Panolar yol kenarına, direkleri araziye gömülü şekilde yerleşir ve tank en az %70 doluyken yanar. Seviyeler: Yerel Kaynak → Mahalle Markası → Kasaba Favorisi → Şehrin Suyu → Bölge Lideri → Türkiye'nin Damlası.\n\n" +
-"<b>Geliştirici:</b> " + GameConstants.Developer + " (" + GameConstants.StudentNo + ")";
+"<b>Geliştirici:</b> " + GameConstants.Developer;
         }
 
         // ------------------------------------------------------------------ GARAJ (ortak)

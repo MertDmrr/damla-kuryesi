@@ -9,7 +9,6 @@ namespace DamlaKuryesi
         public const string CompanyName = "Damla";
         public const string Slogan = "Pınardan kapına, damlası damlasına!";
         public const string Developer = "Mert Demir";
-        public const string StudentNo = "2506127004";
         public const string Version = "1.2.0";
 
         public const int LevelCount = 5;

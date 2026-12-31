@@ -1,88 +1,44 @@
-# 💧 Damla Kuryesi
+<p align="center"><img src="docs/logo.png" alt="Damla Kuryesi" width="360"></p>
 
-**Damla** markasının yeni bir bölgedeki markalaşma ve lojistik sürecini oyunlaştıran, **WheelJoint2D** fizik motoruyla tasarlanmış, Hill Climb Racing tarzı 2B fizik tabanlı teslimat oyunu.
+**English** | [Türkçe](README.tr.md)
 
-> *"Pınardan kapına, damlası damlasına!"*
+A 2D physics-based delivery game made with Unity 6. Drive a water truck over rough terrain and deliver the load without tipping over or spilling it.
 
-## ▶️ Hemen Oyna
+### [▶ Play in your browser](https://mertdmrr.github.io/damla-kuryesi/)
 
-**Tarayıcıda oyna:** https://mertdmrr.github.io/damla-kuryesi/
-
-> Oyun ilk açılışta birkaç saniye yüklenir. En iyi deneyim için masaüstü tarayıcıda (Chrome, Edge, Firefox, Safari) oynayın.
-
-| | |
+| Canyon | Summit |
 |---|---|
-| **Geliştirici** | Mert Demir · 2506127004 |
-| **Motor** | Unity 6 (6000.2.11f1), 2D Built-In Render Pipeline |
-| **Platformlar** | WebGL (tarayıcı) · Windows (.exe) |
-| **Tür** | 2B fizik tabanlı sürüş / teslimat, oyunlaştırma |
+| ![Canyon level](Gorseller/kanyon.jpg) | ![Snowy summit level](Gorseller/zirve.jpg) |
 
-## 🎮 Oyun
+## Features
 
-Damla yeni bir bölgeye açılıyor; oyuncu markanın bu bölgedeki ilk **Damla Kuryesi**dir. Su kamyonetiyle engebeli arazide aracı devirmeden ve suyu taşırmadan siparişleri müşterilere ulaştırır. Her başarılı teslimat müşteri memnuniyeti, rozetler ve **Marka Bilinirliği** kazandırır.
+- **Vehicle physics:** wheels attached with `WheelJoint2D`, with suspension, motor torque and air control.
+- **A load that moves:** 60 small rigidbodies act as the water. They slide on slopes, shift the center of mass and spill on hard bumps.
+- **5 levels** from gentle hills to icy 42-degree slopes, generated from ScriptableObject data.
+- **Progression:** truck upgrades, 8 badges, side quests and best-distance records.
 
-### Kontroller
-| Tuş | İşlev |
+## Controls
+
+| Key | Action |
 |---|---|
-| → / D / ekrandaki **GAZ** pedalı | Gaz (havadayken burnu kaldırır) |
-| ← / A / ekrandaki **FREN** pedalı | Fren / geri (havadayken burnu indirir) |
-| ESC / P | Mola (Pause) |
-| R | Bölümü yeniden başlat |
+| D / → or the GAZ pedal | Accelerate (raises the nose in the air) |
+| A / ← or the FREN pedal | Brake and reverse (lowers the nose in the air) |
+| Esc / P, R | Pause, restart |
 
-## ⚙️ Fizik Sistemi (WheelJoint2D)
-- Kamyonetin iki tekerleği gövdeye **WheelJoint2D** ile bağlıdır:
-  - **Süspansiyon:** `JointSuspension2D` (frekans 4.5 Hz, sönümleme 0.75, açı 90°)
-  - **Çekiş:** `JointMotor2D` (motor hızı ±1300°/sn, tork 32 N·m), dört çeker
-- Ağırlık merkezi `Rigidbody2D.centerOfMass` ile aşağı alınmıştır.
-- **Su**, 60 adet küçük `Rigidbody2D` damlasıyla simüle edilir. Su yokuşta geriye, frende öne yığılır ve aracın ağırlık merkezini gerçekten değiştirir. Sert sarsıntıda tanktan taşar ve teslim edilen su oranı düşer.
-- Tavan sensörü (`CrashSensor`) zemine değerse kamyonet devrilmiş sayılır.
-- **Usta İniş:** en az 0,45 sn havada kalıp tek damla su dökmeden, gövde zemine paralel inerse +40 puan ve +3 Damla.
+## Where to look in the code
 
-## 🗺️ 5 Bölüm ve Zorluk Eğrisi
-| # | Bölüm | Müşteri | Uzunluk | Maks. eğim | Özellik | Min. su |
-|---|---|---|---|---|---|---|
-| 1 | Kaynak Yolu | Mahalle Bakkalı | 220 m | ~15° | Öğretici, yumuşak tepeler | %40 |
-| 2 | Köy Yolu | Köy Fırını | 300 m | ~26° | Taşlı yol + ilk rampa | %45 |
-| 3 | Orman Patikası | Orman Kampı | 360 m | ~36° | İki rampa, sık engebe | %50 |
-| 4 | Kanyon Geçidi | Kanyon Şantiyesi | 420 m | ~38° | Derin vadi, sert tırmanış | %50 |
-| 5 | Zirve Oteli | Zirve Oteli | 480 m | ~42° | Buzlu yol + Zirve Rampası | %50 |
+| File | What it does |
+|---|---|
+| [`VehicleController.cs`](Assets/Scripts/Vehicle/VehicleController.cs) | Truck physics and controls |
+| [`WaterTank.cs`](Assets/Scripts/Vehicle/WaterTank.cs) | Water simulation and spill detection |
+| [`TerrainGenerator.cs`](Assets/Scripts/Level/TerrainGenerator.cs) | Terrain mesh and colliders from level data |
 
-Araziler `LevelData` (ScriptableObject) verisinden deterministik olarak üretilir: gürültü katmanları, tasarlanmış özellikler (tepe, rampa, vadi, taşlı yol), eğim sınırı ve buz bölgeleri.
+## Run it
 
-## 🏆 Oyunlaştırma
-- **Müşteri memnuniyeti:** teslim edilen su oranına göre 1-3 yıldız ve müşteri yorumu
-- **Marka Bilinirliği:** Yerel Kaynak → Mahalle Markası → … → Türkiye'nin Damlası
-- **Reklam panoları:** tank en az %70 doluyken önünden geçilirse yanar. Direkler araziye göre uzar, panolar eğimde de zemine oturur
-- **Rekor mesafe:** geçilemeyen bölümde ulaşılan en uzak nokta yolda **REKOR** bayrağıyla ve rota çubuğunda turuncu işaretle gösterilir
-- **8 rozet**, **yan görevler**, **Damla Puanı** ve **Garaj** yükseltmeleri (motor, süspansiyon, lastik, tank kapağı). Garaj ana menüden ve bölüm seçiminden açılır; alınabilecek yükseltme varsa butonda "!" rozeti çıkar
-- **Kurye sıralaması** (rakip kuryeler)
+Open the project with Unity 6000.2.x, load `Assets/Scenes/MainMenu.unity` and press Play. The web build is in `docs/`.
 
-## 🗂️ Proje Yapısı
-```
-Assets/
-├── Art/            Fonts, Materials, Sprites (UI, Vehicle, World, Pickups, Decor, Backgrounds), Textures
-├── Audio/          Music, SFX
-├── Data/Levels/    5 adet LevelData (bölüm tasarım verisi)
-├── Physics/        PhysicsMaterial2D (Lastik, Zemin, Buz, Su, Gövde)
-├── Prefabs/        SuKamyoneti, DamlaJetonu, YakitBidonu, ReklamPanosu, TeslimatNoktasi, Sistemler
-├── Scenes/         MainMenu, LevelSelect, Level1-5
-├── Scripts/        Core, Data, Gamification, Level, UI, Vehicle, Editor
-├── StreamingAssets/ DamlaKuryesi_GDD.pdf
-└── WebGLTemplates/ DamlaKuryesi (özel yükleme ekranı)
-docs/               WebGL build (GitHub Pages ile yayınlanan oynanabilir sürüm)
-```
+## About
 
-## 🛠️ Kurulum ve Build
-1. Projeyi Unity 6000.2.x ile açın.
-2. Sahneler yoksa üst menüden **Damla Kuryesi → 1) Projeyi Kur** çalıştırın.
-3. **Damla Kuryesi → Build → WebGL** komutu `docs/` klasörüne çıktı alır. Bu klasör GitHub Pages ile yayınlanır (Settings → Pages → `main` dalı, `/docs` klasörü). itch.io'ya yüklemek için klasörün içeriğini (index.html en üstte) zip'leyin.
-4. **Damla Kuryesi → Build → Windows (.exe)** komutu `Builds/Windows/` klasörüne çıktı alır.
+Course project at Istanbul Beykent University, November 2026. Design, direction and testing by Mert Demir. Developed with AI assistance (Claude, MCP for Unity).
 
-## 📝 Sürüm Notları
-- **v1.1.0:** reklam panoları ve geniş dekorlar zemine oturtuldu; Usta İniş bonusu, rekor bayrağı, başarısızlıkta ulaşılan mesafe, odak kaybında otomatik mola ve doğru Türkçe sayı ekleri eklendi. Garaj ana menüye taşındı (şimdiki → sonraki değer, "!" bildirimi). Arka plan müziği dizüstü hoparlörler için yeniden mikslendi ve sesi yükseltildi.
-- **v1.0.0:** ilk sürüm.
-
-## 📄 Lisanslar
-Tüm görseller, sesler ve müzikler bu proje için özgün olarak üretilmiştir. Fontlar: Baloo 2 ve Nunito (SIL Open Font License).
-
-> Not: Damla markası bu ders projesinde örnek marka olarak kullanılmıştır; proje ticari değildir ve markayla resmî bir bağlantısı yoktur.
+"Damla" is used as an example brand for a course assignment, with no official connection to any company. Visuals, sounds and music were made for this project. Fonts: Baloo 2 and Nunito (SIL Open Font License).

@@ -19118,7 +19118,7 @@ MonoBehaviour:
     \u015Fekilde yerle\u015Fir ve tank en az %70 doluyken yanar. Seviyeler: Yerel
     Kaynak \u2192 Mahalle Markas\u0131 \u2192 Kasaba Favorisi \u2192 \u015Eehrin
     Suyu \u2192 B\xF6lge Lideri \u2192 T\xFCrkiye'nin Damlas\u0131.\n\n<b>Geli\u015Ftirici:</b>
-    Mert Demir (2506127004)"
+    Mert Demir"
 --- !u!222 &1866512079
 CanvasRenderer:
   m_ObjectHideFlags: 0
