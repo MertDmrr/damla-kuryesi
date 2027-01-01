@@ -15,10 +15,11 @@
 
 | | |
 |---|---|
-| **Geliştirici** | Mert Demir (yapay zekâ destekli: Claude, MCP for Unity) |
+| **Geliştirici** | Mert Demir (yapay zekâ destekli) |
 | **Motor** | Unity 6 (6000.2.11f1), 2D Built-In Render Pipeline |
 | **Platformlar** | WebGL (tarayıcı) · Windows (.exe) |
 | **Tür** | 2B fizik tabanlı sürüş / teslimat, oyunlaştırma |
+| **Diller** | Türkçe ve İngilizce |
 
 ## 🎮 Oyun
 
@@ -38,6 +39,7 @@ Damla yeni bir bölgeye açılıyor; oyuncu markanın bu bölgedeki ilk **Damla 
   - **Çekiş:** `JointMotor2D` (motor hızı ±1300°/sn, tork 32 N·m), dört çeker
 - Ağırlık merkezi `Rigidbody2D.centerOfMass` ile aşağı alınmıştır.
 - **Su**, 60 adet küçük `Rigidbody2D` damlasıyla simüle edilir. Su yokuşta geriye, frende öne yığılır ve aracın ağırlık merkezini gerçekten değiştirir. Sert sarsıntıda tanktan taşar ve teslim edilen su oranı düşer.
+- **Su yüzeyi:** damlalar her karede tek parça bir sıvı yüzeyine dönüştürülür (metaball ve marching squares, `WaterSurface.cs`).
 - Tavan sensörü (`CrashSensor`) zemine değerse kamyonet devrilmiş sayılır.
 - **Usta İniş:** en az 0,45 sn havada kalıp tek damla su dökmeden, gövde zemine paralel inerse +40 puan ve +3 Damla.
 
@@ -70,7 +72,6 @@ Assets/
 ├── Prefabs/        SuKamyoneti, DamlaJetonu, YakitBidonu, ReklamPanosu, TeslimatNoktasi, Sistemler
 ├── Scenes/         MainMenu, LevelSelect, Level1-5
 ├── Scripts/        Core, Data, Gamification, Level, UI, Vehicle, Editor
-├── StreamingAssets/ DamlaKuryesi_GDD.pdf
 └── WebGLTemplates/ DamlaKuryesi (özel yükleme ekranı)
 docs/               WebGL build (GitHub Pages ile yayınlanan oynanabilir sürüm)
 ```
