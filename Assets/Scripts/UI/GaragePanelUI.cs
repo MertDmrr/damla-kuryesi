@@ -20,42 +20,56 @@ namespace DamlaKuryesi
 
         void Start()
         {
-            if (closeButton != null) closeButton.onClick.AddListener(Close);
+            if (closeButton != null)
+                closeButton.onClick.AddListener(Close);
             if (upgrades != null)
-                foreach (var u in upgrades) if (u != null) u.OnPurchased = OnPurchased;
-            if (panel != null) panel.HideImmediate();
+                foreach (var u in upgrades)
+                    if (u != null)
+                        u.OnPurchased = OnPurchased;
+            if (panel != null)
+                panel.HideImmediate();
         }
 
+        // Garajı açar
         public void Open()
         {
             Refresh();
-            if (panel != null) panel.Show();
+            if (panel != null)
+                panel.Show();
         }
 
+        // Garajı kapatır ve haber verir
         public void Close()
         {
-            if (panel != null) panel.Hide();
+            if (panel != null)
+                panel.Hide();
             Changed?.Invoke();
         }
 
+        // Satın alma olunca satırları yeniler
         void OnPurchased()
         {
             Refresh();
             Changed?.Invoke();
         }
 
+        // Parayı ve bütün satırları yeniden yazar
         public void Refresh()
         {
             if (upgrades != null)
-                foreach (var u in upgrades) if (u != null) u.Refresh();
-            if (damlaText != null) damlaText.text = SaveSystem.Data.damla.ToString();
+                foreach (var u in upgrades)
+                    if (u != null)
+                        u.Refresh();
+            if (damlaText != null)
+                damlaText.text = SaveSystem.Data.damla.ToString();
             if (summaryText != null)
             {
                 int total = 0;
-                foreach (UpgradeType t in System.Enum.GetValues(typeof(UpgradeType))) total += UpgradeSystem.GetLevel(t);
+                foreach (UpgradeType t in System.Enum.GetValues(typeof(UpgradeType)))
+                    total += UpgradeSystem.GetLevel(t);
                 int max = UpgradeSystem.MaxLevel * System.Enum.GetValues(typeof(UpgradeType)).Length;
-                summaryText.text = "Kamyonet seviyesi: " + total + " / " + max +
-                                   (UpgradeSystem.AnyAffordable() ? "\nYeni yükseltme alabilirsin!" : "\nDamla Puanı için teslimat yap");
+                summaryText.text = Loc.F("Kamyonet seviyesi: {0} / {1}", total, max) + "\n" +
+                    Loc.T(UpgradeSystem.AnyAffordable() ? "Yeni yükseltme alabilirsin!" : "Damla Puanı için teslimat yap");
             }
         }
     }

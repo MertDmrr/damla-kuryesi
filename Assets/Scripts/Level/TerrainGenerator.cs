@@ -18,7 +18,7 @@ namespace DamlaKuryesi
         public MeshRenderer fillRenderer;
         public MeshFilter edgeMesh;
         public MeshRenderer edgeRenderer;
-        public float bottomDepth = 40f;
+        public float bottomDepth = 40f; // Zeminin ekranın altına kadar inmesi için derinlik
         public float edgeThickness = 0.5f;
         public float edgeLift = 0.16f;
 
@@ -26,26 +26,32 @@ namespace DamlaKuryesi
         public PhysicsMaterial2D groundMaterial;
         public PhysicsMaterial2D iceMaterial;
 
-        public const float Dx = 0.5f;
-        public const float StartX = -30f;
-        public const float StartFlat = 14f;
+        public const float Dx = 0.5f; // İki nokta arasındaki mesafe
+        public const float StartX = -30f; // Arazinin başladığı yer
+        public const float StartFlat = 14f; // Başlangıçtaki düz yolun sonu
 
-        [HideInInspector] public float[] heights;
+        [HideInInspector] public float[] heights; // Her noktanın yüksekliği
         public readonly List<Collider2D> Colliders = new List<Collider2D>();
         public float MinHeight { get; private set; }
         public float MaxHeight { get; private set; }
 
         public static TerrainGenerator Instance { get; private set; }
 
-        void OnEnable() { Instance = this; }
+        void OnEnable()
+        {
+            Instance = this;
+        }
 
         void Awake()
         {
             Instance = this;
-            if (Application.isPlaying) Generate();
+            if (Application.isPlaying)
+                Generate();
         }
 
-        // ---------------------------------------------------------------- noise (JS simülasyonu ile birebir)
+        // RASTGELE AMA SABİT TEPELER
+        // Bu kısımdaki kodlar aynı bölümde her zaman aynı araziyi üretir
+        // Sayıdan, hep aynı çıkan rastgele görünümlü bir değer üretir
         static float Hash(int n)
         {
             unchecked
@@ -56,6 +62,7 @@ namespace DamlaKuryesi
             }
         }
 
+        // Bu değerlerin arasını yumuşakça doldurur
         static float Noise(float x)
         {
             int i = Mathf.FloorToInt(x);
@@ -65,12 +72,14 @@ namespace DamlaKuryesi
             return a + (b - a) * u;
         }
 
+        // 0'dan 1'e yumuşak geçiş
         static float Smooth01(float t)
         {
             t = Mathf.Clamp01(t);
             return t * t * (3f - 2f * t);
         }
 
+        // Bölüm verisine göre bütün noktaların yüksekliğini hesaplar
         public static float[] BuildHeights(LevelData d)
         {
             float x1 = d.length + 60f;
@@ -92,17 +101,22 @@ namespace DamlaKuryesi
                     switch (f.type)
                     {
                         case FeatureType.Hill:
-                            if (x >= f.x && x <= f.x + f.width) y += f.height * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (x - f.x) / f.width));
+                            if (x >= f.x && x <= f.x + f.width)
+                                y += f.height * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (x - f.x) / f.width));
                             break;
                         case FeatureType.Valley:
-                            if (x >= f.x && x <= f.x + f.width) y -= f.height * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (x - f.x) / f.width));
+                            if (x >= f.x && x <= f.x + f.width)
+                                y -= f.height * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (x - f.x) / f.width));
                             break;
                         case FeatureType.Kicker:
-                            if (x >= f.x && x < f.x + f.width) y += f.height * Smooth01((x - f.x) / f.width);
-                            else if (x >= f.x + f.width && x < f.x + f.width + 3f) y += f.height * (1f - (x - f.x - f.width) / 3f);
+                            if (x >= f.x && x < f.x + f.width)
+                                y += f.height * Smooth01((x - f.x) / f.width);
+                            else if (x >= f.x + f.width && x < f.x + f.width + 3f)
+                                y += f.height * (1f - (x - f.x - f.width) / 3f);
                             break;
                         case FeatureType.Washboard:
-                            if (x >= f.x && x <= f.x + f.width) y += f.height * Mathf.Abs(Mathf.Sin(Mathf.PI * (x - f.x) / 1.6f));
+                            if (x >= f.x && x <= f.x + f.width)
+                                y += f.height * Mathf.Abs(Mathf.Sin(Mathf.PI * (x - f.x) / 1.6f));
                             break;
                     }
                 }
@@ -112,15 +126,18 @@ namespace DamlaKuryesi
             for (int p = 0; p < 2; p++)
             {
                 var c = (float[])ys.Clone();
-                for (int i = 1; i < n - 1; i++) ys[i] = (c[i - 1] + c[i] * 2f + c[i + 1]) / 4f;
+                for (int i = 1; i < n - 1; i++)
+                    ys[i] = (c[i - 1] + c[i] * 2f + c[i + 1]) / 4f;
             }
             // eğim sınırı
             float m = d.maxSlope * Dx;
             for (int i = 1; i < n; i++)
             {
                 float dy = ys[i] - ys[i - 1];
-                if (dy > m) ys[i] = ys[i - 1] + m;
-                else if (dy < -m) ys[i] = ys[i - 1] - m;
+                if (dy > m)
+                    ys[i] = ys[i - 1] + m;
+                else if (dy < -m)
+                    ys[i] = ys[i - 1] - m;
             }
             // başlangıç ve bitiş düzlükleri
             float endStart = d.length - 4f;
@@ -130,24 +147,34 @@ namespace DamlaKuryesi
             for (int i = 0; i < n; i++)
             {
                 float x = StartX + i * Dx;
-                if (x <= StartFlat) ys[i] = yS;
-                else if (x < StartFlat + 8f) ys[i] = yS + (ys[i] - yS) * Smooth01((x - StartFlat) / 8f);
-                if (x >= endStart) ys[i] = yE;
-                else if (x > endStart - 10f) ys[i] = yE + (ys[i] - yE) * Smooth01((endStart - x) / 10f);
+                if (x <= StartFlat)
+                    ys[i] = yS;
+                else if (x < StartFlat + 8f)
+                    ys[i] = yS + (ys[i] - yS) * Smooth01((x - StartFlat) / 8f);
+                if (x >= endStart)
+                    ys[i] = yE;
+                else if (x > endStart - 10f)
+                    ys[i] = yE + (ys[i] - yE) * Smooth01((endStart - x) / 10f);
             }
-            for (int i = 0; i < n; i++) ys[i] -= yS;
+            for (int i = 0; i < n; i++)
+                ys[i] -= yS;
             return ys;
         }
 
+        // ARAZİYİ SORMA
+        // Bu kısımdaki kodlar başka sınıfların zemini öğrenmesi için
+        // Verilen noktadaki zemin yüksekliği
         public float HeightAt(float x)
         {
-            if (heights == null || heights.Length < 2) return 0f;
+            if (heights == null || heights.Length < 2)
+                return 0f;
             float f = (x - StartX) / Dx;
             int i = Mathf.Clamp(Mathf.FloorToInt(f), 0, heights.Length - 2);
             float u = Mathf.Clamp01(f - i);
             return Mathf.Lerp(heights[i], heights[i + 1], u);
         }
 
+        // Verilen noktadaki eğim
         public float SlopeAt(float x)
         {
             return (HeightAt(x + 0.75f) - HeightAt(x - 0.75f)) / 1.5f;
@@ -155,30 +182,43 @@ namespace DamlaKuryesi
 
         static Color Lin(Color c) => QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
 
+        // Bu nokta buzlu mu
         public bool IsIce(float x)
         {
-            if (data == null || data.iceZones == null) return false;
-            foreach (var z in data.iceZones) if (x >= z.x && x <= z.y) return true;
+            if (data == null || data.iceZones == null)
+                return false;
+            foreach (var z in data.iceZones)
+                if (x >= z.x && x <= z.y)
+                    return true;
             return false;
         }
 
-        // ---------------------------------------------------------------- build
+        // ARAZİYİ ÇİZME
+        // Bu kısımdaki kodlar zemini, çim şeridini ve çarpışma çizgisini kurar
         [ContextMenu("Araziyi Yeniden Üret")]
         public void Generate()
         {
-            if (data == null) return;
+            if (data == null)
+                return;
             heights = BuildHeights(data);
             int n = heights.Length;
-            MinHeight = float.MaxValue; MaxHeight = float.MinValue;
-            for (int i = 0; i < n; i++) { MinHeight = Mathf.Min(MinHeight, heights[i]); MaxHeight = Mathf.Max(MaxHeight, heights[i]); }
+            MinHeight = float.MaxValue;
+            MaxHeight = float.MinValue;
+            for (int i = 0; i < n; i++)
+            {
+                MinHeight = Mathf.Min(MinHeight, heights[i]);
+                MaxHeight = Mathf.Max(MaxHeight, heights[i]);
+            }
             BuildFillMesh();
             BuildEdgeMesh();
             BuildColliders();
         }
 
+        // Toprağın dolgusu
         void BuildFillMesh()
         {
-            if (fillMesh == null) return;
+            if (fillMesh == null)
+                return;
             int n = heights.Length;
             float bottom = MinHeight - bottomDepth;
             var v = new Vector3[n * 2];
@@ -198,19 +238,29 @@ namespace DamlaKuryesi
             for (int i = 0; i < n - 1; i++)
             {
                 int a = i * 2, t = i * 6;
-                tri[t] = a; tri[t + 1] = a + 2; tri[t + 2] = a + 1;
-                tri[t + 3] = a + 1; tri[t + 4] = a + 2; tri[t + 5] = a + 3;
+                tri[t] = a;
+                tri[t + 1] = a + 2;
+                tri[t + 2] = a + 1;
+                tri[t + 3] = a + 1;
+                tri[t + 4] = a + 2;
+                tri[t + 5] = a + 3;
             }
             var mesh = new Mesh { name = "TerrainFill" };
-            mesh.vertices = v; mesh.uv = uv; mesh.colors = col; mesh.triangles = tri;
+            mesh.vertices = v;
+            mesh.uv = uv;
+            mesh.colors = col;
+            mesh.triangles = tri;
             mesh.RecalculateBounds();
             fillMesh.sharedMesh = mesh;
-            if (fillRenderer != null) fillRenderer.sortingOrder = 0;
+            if (fillRenderer != null)
+                fillRenderer.sortingOrder = 0;
         }
 
+        // Üstteki çim ya da kar şeridi
         void BuildEdgeMesh()
         {
-            if (edgeMesh == null) return;
+            if (edgeMesh == null)
+                return;
             int n = heights.Length;
             var v = new Vector3[n * 2];
             var uv = new Vector2[n * 2];
@@ -223,35 +273,50 @@ namespace DamlaKuryesi
                 float yPrev = heights[Mathf.Max(0, i - 1)], yNext = heights[Mathf.Min(n - 1, i + 1)];
                 Vector2 tangent = new Vector2(2f * Dx, yNext - yPrev).normalized;
                 Vector2 normal = new Vector2(-tangent.y, tangent.x);
-                if (i > 0) dist += new Vector2(Dx, heights[i] - heights[i - 1]).magnitude;
+                if (i > 0)
+                    dist += new Vector2(Dx, heights[i] - heights[i - 1]).magnitude;
                 Vector2 top = new Vector2(x, y) + normal * edgeLift;
                 Vector2 bot = new Vector2(x, y) - normal * edgeThickness;
-                v[i * 2] = top; v[i * 2 + 1] = bot;
+                v[i * 2] = top;
+                v[i * 2 + 1] = bot;
                 uv[i * 2] = new Vector2(dist / 4f, 1f);
                 uv[i * 2 + 1] = new Vector2(dist / 4f, 0f);
                 Color c = Lin(IsIce(x) ? data.iceColor : data.edgeColor);
-                col[i * 2] = c; col[i * 2 + 1] = c;
+                col[i * 2] = c;
+                col[i * 2 + 1] = c;
             }
             for (int i = 0; i < n - 1; i++)
             {
                 int a = i * 2, t = i * 6;
-                tri[t] = a; tri[t + 1] = a + 2; tri[t + 2] = a + 1;
-                tri[t + 3] = a + 1; tri[t + 4] = a + 2; tri[t + 5] = a + 3;
+                tri[t] = a;
+                tri[t + 1] = a + 2;
+                tri[t + 2] = a + 1;
+                tri[t + 3] = a + 1;
+                tri[t + 4] = a + 2;
+                tri[t + 5] = a + 3;
             }
             var mesh = new Mesh { name = "TerrainEdge" };
-            mesh.vertices = v; mesh.uv = uv; mesh.colors = col; mesh.triangles = tri;
+            mesh.vertices = v;
+            mesh.uv = uv;
+            mesh.colors = col;
+            mesh.triangles = tri;
             mesh.RecalculateBounds();
             edgeMesh.sharedMesh = mesh;
-            if (edgeRenderer != null) edgeRenderer.sortingOrder = 1;
+            if (edgeRenderer != null)
+                edgeRenderer.sortingOrder = 1;
         }
 
+        // Aracın üstünde gittiği çizgi, buzlu yerler ayrı parça
         void BuildColliders()
         {
             // önceki çarpıştırıcıları temizle
             var old = GetComponents<EdgeCollider2D>();
             foreach (var c in old)
             {
-                if (Application.isPlaying) Destroy(c); else DestroyImmediate(c);
+                if (Application.isPlaying)
+                    Destroy(c);
+                else
+                    DestroyImmediate(c);
             }
             Colliders.Clear();
 
@@ -271,10 +336,12 @@ namespace DamlaKuryesi
             }
         }
 
+        // Çarpışma çizgisine bir parça ekler
         void AddSegment(int from, int to, bool ice)
         {
             int count = to - from + 1;
-            if (count < 2) return;
+            if (count < 2)
+                return;
             var pts = new Vector2[count];
             for (int k = 0; k < count; k++)
             {
@@ -298,6 +365,7 @@ namespace DamlaKuryesi
             Colliders.Add(ec);
         }
 
+        // Bu çarpıştırıcı zemin mi
         public bool IsGround(Collider2D c)
         {
             return c != null && c.gameObject == gameObject && !c.isTrigger;

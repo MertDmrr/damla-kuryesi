@@ -22,12 +22,13 @@ namespace DamlaKuryesi
         public Sprite signSprite;
         public Sprite recordFlagSprite;
 
-        public readonly List<Pickup> Coins = new List<Pickup>();
+        public readonly List<Pickup> Coins = new List<Pickup>(); // Bölümdeki jetonlar ve panolar
         public readonly List<Billboard> Billboards = new List<Billboard>();
         public int CoinCount { get; private set; }
         /// <summary>Rekor bayrağının x konumu; bayrak yoksa -1.</summary>
         public float RecordX { get; private set; } = -1f;
 
+        // Önceki içeriği siler
         public void Clear()
         {
             Coins.Clear();
@@ -35,14 +36,21 @@ namespace DamlaKuryesi
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
                 var c = transform.GetChild(i).gameObject;
-                if (Application.isPlaying) { c.SetActive(false); Destroy(c); }
-                else DestroyImmediate(c);
+                if (Application.isPlaying)
+                {
+                    c.SetActive(false);
+                    Destroy(c);
+                }
+                else
+                    DestroyImmediate(c);
             }
         }
 
+        // Bölüm verisine bakarak her şeyi yerine koyar
         public void Populate()
         {
-            if (data == null || terrain == null) return;
+            if (data == null || terrain == null)
+                return;
             Clear();
             var decorRoot = new GameObject("Dekorlar").transform;
             decorRoot.SetParent(transform, false);
@@ -59,10 +67,13 @@ namespace DamlaKuryesi
             {
                 var f = Instantiate(finishPrefab, transform);
                 f.name = "TeslimatNoktasi";
+                foreach (var r in f.GetComponentsInChildren<SpriteRenderer>(true))
+                    r.sprite = Loc.S(r.sprite);
                 f.transform.position = new Vector3(L, terrain.HeightAt(L), 0f);
             }
             if (data.customerSprite != null)
-                MakeSprite("Musteri_" + data.customerName, data.customerSprite, new Vector2(L + 7f, terrain.HeightAt(L + 7f) - 0.15f), -5, transform);
+                MakeSprite("Musteri_" + data.customerName, data.customerSprite,
+                    new Vector2(L + 7f, terrain.HeightAt(L + 7f) - 0.15f), -5, transform);
 
             // Jetonlar
             CoinCount = 0;
@@ -73,12 +84,14 @@ namespace DamlaKuryesi
                     for (int k = 0; k < data.coinsPerCluster; k++)
                     {
                         float x = cl.x + (k - (data.coinsPerCluster - 1) * 0.5f) * 1.25f;
-                        float arc = Mathf.Sin((float)k / Mathf.Max(1, data.coinsPerCluster - 1) * Mathf.PI) * (cl.y > 1.5f ? 0.8f : 0.25f);
+                        float arc = Mathf.Sin((float)k / Mathf.Max(1, data.coinsPerCluster - 1) * Mathf.PI) * (cl.y > 1.5f ? 0.8f
+                            : 0.25f);
                         var c = Instantiate(coinPrefab, itemRoot);
                         c.name = "DamlaJetonu";
                         c.transform.position = new Vector3(x, terrain.HeightAt(x) + cl.y + arc, 0f);
                         var p = c.GetComponent<Pickup>();
-                        if (p != null) Coins.Add(p);
+                        if (p != null)
+                            Coins.Add(p);
                         CoinCount++;
                     }
                 }
@@ -103,8 +116,13 @@ namespace DamlaKuryesi
                     var b = Instantiate(billboardPrefab, transform);
                     b.name = "ReklamPanosu";
                     var bb = b.GetComponent<Billboard>();
-                    if (bb != null) { bb.Plant(terrain, x); Billboards.Add(bb); }
-                    else b.transform.position = new Vector3(x, terrain.HeightAt(x) + 1.6f, 0f);
+                    if (bb != null)
+                    {
+                        bb.Plant(terrain, x);
+                        Billboards.Add(bb);
+                    }
+                    else
+                        b.transform.position = new Vector3(x, terrain.HeightAt(x) + 1.6f, 0f);
                 }
             }
 
@@ -117,7 +135,8 @@ namespace DamlaKuryesi
                     // reklam panosunun direkleri arasına düşmesin: panonun yanına kaydır
                     if (data.billboards != null)
                         foreach (float b in data.billboards)
-                            if (Mathf.Abs(sx - b) < 2.6f) sx = b - 2.8f;
+                            if (Mathf.Abs(sx - b) < 2.6f)
+                                sx = b - 2.8f;
                     MakeSprite("Tabela_" + x, signSprite, new Vector2(sx, GroundUnder(sx, 0.15f) - 0.1f), -3, decorRoot);
                 }
             }
@@ -132,7 +151,8 @@ namespace DamlaKuryesi
                 if (!save.cleared[idx] && best >= 15f && best < L - 6f)
                 {
                     RecordX = best;
-                    MakeSprite("RekorBayragi", recordFlagSprite, new Vector2(best, GroundUnder(best, 0.1f) - 0.3f), -3, transform);
+                    MakeSprite("RekorBayragi", recordFlagSprite, new Vector2(best, GroundUnder(best, 0.1f) - 0.3f), -3,
+                        transform);
                 }
             }
 
@@ -144,8 +164,10 @@ namespace DamlaKuryesi
                 while (x < L + 30f)
                 {
                     x += data.decorationSpacing * (0.55f + (float)rng.NextDouble() * 0.9f);
-                    if (Mathf.Abs(x - L) < 9f) continue;
-                    if (Mathf.Abs(terrain.SlopeAt(x)) > 0.55f) continue;
+                    if (Mathf.Abs(x - L) < 9f)
+                        continue;
+                    if (Mathf.Abs(terrain.SlopeAt(x)) > 0.55f)
+                        continue;
                     var s = data.decorations[rng.Next(data.decorations.Length)];
                     float scale = 0.8f + (float)rng.NextDouble() * 0.5f;
                     // geniş dekorlar (çalı, kaya) eğimde köşesi havada kalmasın: tabanın en alçak noktasına otur
@@ -167,12 +189,13 @@ namespace DamlaKuryesi
             return y;
         }
 
+        // Alt kenarı zemine oturan bir görsel koyar
         GameObject MakeSprite(string name, Sprite s, Vector2 bottomCenter, int order, Transform parent, float scale = 1f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = s;
+            sr.sprite = Loc.S(s);
             sr.sortingOrder = order;
             // sprite pivotu merkezde; alt kenarı zemine oturt
             float halfH = (s.bounds.extents.y - s.bounds.center.y) * scale;

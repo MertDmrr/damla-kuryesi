@@ -8,9 +8,11 @@ namespace DamlaKuryesi
     /// <summary>Küçük yardımcı animasyonlar.</summary>
     public static class UITween
     {
+        // Nesneyi küçükten büyüğe getirir
         public static IEnumerator Pop(Transform t, float from = 0.4f, float to = 1f, float dur = 0.25f)
         {
-            if (t == null) yield break;
+            if (t == null)
+                yield break;
             for (float x = 0; x < dur; x += Time.unscaledDeltaTime)
             {
                 float k = x / dur;
@@ -21,9 +23,11 @@ namespace DamlaKuryesi
             t.localScale = Vector3.one * to;
         }
 
+        // Sayıyı sıfırdan hedefe sayarak yazar
         public static IEnumerator CountUp(Text text, int target, float dur, string prefix = "", string suffix = "")
         {
-            if (text == null) yield break;
+            if (text == null)
+                yield break;
             for (float x = 0; x < dur; x += Time.unscaledDeltaTime)
             {
                 text.text = prefix + Mathf.RoundToInt(Mathf.Lerp(0, target, x / dur)) + suffix;

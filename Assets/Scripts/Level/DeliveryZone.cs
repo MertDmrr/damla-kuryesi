@@ -6,10 +6,12 @@ namespace DamlaKuryesi
     [RequireComponent(typeof(BoxCollider2D))]
     public class DeliveryZone : MonoBehaviour
     {
+        // Kamyonet girince bölüm yöneticisine haber verir
         void OnTriggerEnter2D(Collider2D other)
         {
             var lm = LevelManager.Instance;
-            if (lm == null || lm.vehicle == null || other.attachedRigidbody != lm.vehicle.chassis) return;
+            if (lm == null || lm.vehicle == null || other.attachedRigidbody != lm.vehicle.chassis)
+                return;
             lm.OnReachedDelivery();
         }
     }

@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace DamlaKuryesi
 {
+    // Jeton mu, yakıt mı
     public enum PickupType { Coin, Fuel }
 
     /// <summary>Damla Jetonu veya yakıt bidonu. Araca değince toplanır.</summary>
@@ -9,23 +10,27 @@ namespace DamlaKuryesi
     public class Pickup : MonoBehaviour
     {
         public PickupType type = PickupType.Coin;
-        public float fuelAmount = 40f;
+        public float fuelAmount = 40f; // Bidonun verdiği yakıt
         public Transform visual;
 
-        bool _taken;
+        bool _taken; // Toplandı mı
         float _phase;
         Vector3 _basePos;
 
         void Start()
         {
             _phase = transform.position.x * 0.7f;
-            if (visual == null && transform.childCount > 0) visual = transform.GetChild(0);
-            if (visual != null) _basePos = visual.localPosition;
+            if (visual == null && transform.childCount > 0)
+                visual = transform.GetChild(0);
+            if (visual != null)
+                _basePos = visual.localPosition;
         }
 
+        // Yerinde sallanır, toplanınca yükselip kaybolur
         void Update()
         {
-            if (visual == null) return;
+            if (visual == null)
+                return;
             float t = Time.time + _phase;
             if (_taken)
             {
@@ -38,15 +43,20 @@ namespace DamlaKuryesi
                 visual.localScale = new Vector3(Mathf.Lerp(0.35f, 1f, Mathf.Abs(Mathf.Cos(t * 2.2f))), 1f, 1f);
         }
 
+        // Kamyonet değince toplanır
         void OnTriggerEnter2D(Collider2D other)
         {
-            if (_taken) return;
+            if (_taken)
+                return;
             var lm = LevelManager.Instance;
-            if (lm == null || lm.vehicle == null || !lm.vehicle.IsVehicleBody(other.attachedRigidbody)) return;
+            if (lm == null || lm.vehicle == null || !lm.vehicle.IsVehicleBody(other.attachedRigidbody))
+                return;
             _taken = true;
             GetComponent<Collider2D>().enabled = false;
-            if (type == PickupType.Coin) lm.OnCoinCollected(this);
-            else lm.OnFuelCollected(this);
+            if (type == PickupType.Coin)
+                lm.OnCoinCollected(this);
+            else
+                lm.OnFuelCollected(this);
             Destroy(gameObject, 0.6f);
         }
     }

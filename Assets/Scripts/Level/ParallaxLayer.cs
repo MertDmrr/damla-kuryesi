@@ -14,19 +14,22 @@ namespace DamlaKuryesi
         [Range(0f, 1f)] public float factorY = 0.9f;
         public float offsetY = -4f;
         public float baseX;
-        public float driftSpeed;   // bulutlar için
+        public float driftSpeed; // bulutlar için
 
         float _drift;
 
+        // Kamera hareket ettikten sonra katmanı kaydırır
         void LateUpdate()
         {
             if (cam == null)
             {
                 var c = Camera.main;
-                if (c == null) return;
+                if (c == null)
+                    return;
                 cam = c.transform;
             }
-            if (Application.isPlaying) _drift += driftSpeed * Time.deltaTime;
+            if (Application.isPlaying)
+                _drift += driftSpeed * Time.deltaTime;
             Vector3 c3 = cam.position;
             transform.position = new Vector3(baseX + c3.x * factorX + _drift, c3.y * factorY + offsetY, transform.position.z);
         }

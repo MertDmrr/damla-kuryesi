@@ -23,32 +23,44 @@ namespace DamlaKuryesi
             }
             foreach (var c in cards)
             {
-                if (c == null) continue;
+                if (c == null)
+                    continue;
                 int lv = c.levelNumber;
-                if (c.button != null) c.button.onClick.AddListener(() => Play(lv));
+                if (c.button != null)
+                    c.button.onClick.AddListener(() => Play(lv));
             }
-            if (backButton != null) backButton.onClick.AddListener(() => SceneLoader.Load(GameConstants.SceneMainMenu));
+            if (backButton != null)
+                backButton.onClick.AddListener(() => SceneLoader.Load(GameConstants.SceneMainMenu));
             if (garage != null)
             {
                 garage.Changed = RefreshAll;
-                if (garageButton != null) garageButton.onClick.AddListener(garage.Open);
+                if (garageButton != null)
+                    garageButton.onClick.AddListener(garage.Open);
             }
             RefreshAll();
         }
 
+        // Kilidi açık bölümü başlatır
         void Play(int level)
         {
-            if (level > SaveSystem.Data.unlockedLevel) return;
+            if (level > SaveSystem.Data.unlockedLevel)
+                return;
             GameSession.SelectedLevel = level;
             SceneLoader.Load(GameConstants.LevelScene(level));
         }
 
+        // Kartları, puanı ve garaj uyarısını yeniler
         void RefreshAll()
         {
-            foreach (var c in cards) if (c != null) c.Refresh();
-            if (garage != null) garage.Refresh();
-            if (garageAlert != null) garageAlert.SetActive(UpgradeSystem.AnyAffordable());
-            if (brandBar != null) brandBar.Refresh();
+            foreach (var c in cards)
+                if (c != null)
+                    c.Refresh();
+            if (garage != null)
+                garage.Refresh();
+            if (garageAlert != null)
+                garageAlert.SetActive(UpgradeSystem.AnyAffordable());
+            if (brandBar != null)
+                brandBar.Refresh();
         }
     }
 }

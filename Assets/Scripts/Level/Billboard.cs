@@ -12,20 +12,20 @@ namespace DamlaKuryesi
     [RequireComponent(typeof(BoxCollider2D))]
     public class Billboard : MonoBehaviour
     {
-        public SpriteRenderer face;
+        public SpriteRenderer face; // Panonun yüzü ve iki hâli: sönük, yanık
         public Sprite offSprite;
         public Sprite onSprite;
 
         [Header("Direkler")]
         public Transform postLeft;
         public Transform postRight;
-        public float postOffset = 1.1f;     // direklerin pano merkezine yatay uzaklığı
+        public float postOffset = 1.1f; // direklerin pano merkezine yatay uzaklığı
         public float boardHalfWidth = 1.6f;
-        public float clearance = 1.6f;      // pano alt kenarı ile en yüksek zemin arası
-        public float burialDepth = 0.9f;    // direğin toprağa gömülen kısmı (zemin dolgusu örter)
+        public float clearance = 1.6f; // pano alt kenarı ile en yüksek zemin arası
+        public float burialDepth = 0.9f; // direğin toprağa gömülen kısmı (zemin dolgusu örter)
 
-        public bool Passed { get; private set; }
-        public bool Lit { get; private set; }
+        public bool Passed { get; private set; } // Önünden geçildi mi
+        public bool Lit { get; private set; } // Yandı mı
 
         /// <summary>Panonun görsel merkezi (efektler için).</summary>
         public Vector3 Center => face != null ? face.bounds.center : transform.position + Vector3.up * 0.85f;
@@ -33,7 +33,11 @@ namespace DamlaKuryesi
         /// <summary>Panoyu verilen x konumunda araziye oturtur.</summary>
         public void Plant(TerrainGenerator terrain, float x)
         {
-            if (terrain == null) return;
+            onSprite = Loc.S(onSprite);
+            if (face != null)
+                face.sprite = Loc.S(face.sprite);
+            if (terrain == null)
+                return;
             float top = float.MinValue;
             for (float s = -boardHalfWidth; s <= boardHalfWidth + 0.001f; s += 0.2f)
                 top = Mathf.Max(top, terrain.HeightAt(x + s));
@@ -43,21 +47,26 @@ namespace DamlaKuryesi
             PlacePost(postRight, terrain, x + postOffset, boardBottom);
         }
 
+        // Direği panodan toprağın içine kadar uzatır
         void PlacePost(Transform post, TerrainGenerator terrain, float px, float boardBottom)
         {
-            if (post == null) return;
-            float upper = boardBottom + 0.3f;                       // pano arkasında kalan uç
-            float lower = terrain.HeightAt(px) - burialDepth;       // zemine gömülü uç
+            if (post == null)
+                return;
+            float upper = boardBottom + 0.3f; // pano arkasında kalan uç
+            float lower = terrain.HeightAt(px) - burialDepth; // zemine gömülü uç
             float len = Mathf.Max(0.5f, upper - lower);
             post.position = new Vector3(px, (upper + lower) * 0.5f, 0f);
-            post.localScale = new Vector3(1f, len, 1f);              // direk sprite'ı 1 birim boyunda
+            post.localScale = new Vector3(1f, len, 1f); // direk sprite'ı 1 birim boyunda
         }
 
+        // Kamyonet ilk kez önünden geçince panoyu yakmayı dener
         void OnTriggerEnter2D(Collider2D other)
         {
-            if (Passed) return;
+            if (Passed)
+                return;
             var lm = LevelManager.Instance;
-            if (lm == null || lm.vehicle == null || other.attachedRigidbody != lm.vehicle.chassis) return;
+            if (lm == null || lm.vehicle == null || other.attachedRigidbody != lm.vehicle.chassis)
+                return;
             Passed = true;
             Lit = lm.OnBillboardPassed(this);
             if (Lit && face != null && onSprite != null)
@@ -67,6 +76,7 @@ namespace DamlaKuryesi
             }
         }
 
+        // Pano yanınca küçük bir zıplama yapar
         IEnumerator Punch()
         {
             var t = face.transform;

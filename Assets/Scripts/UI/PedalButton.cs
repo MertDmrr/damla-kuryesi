@@ -15,19 +15,29 @@ namespace DamlaKuryesi
         void Awake()
         {
             _base = transform.localScale;
-            if (image == null) image = GetComponent<Image>();
+            if (image == null)
+                image = GetComponent<Image>();
         }
 
+        // Pedalın basılı olup olmadığını bildirir, basılınca küçültür
         void Set(float v)
         {
-            if (isGas) GameInput.PedalGas = v; else GameInput.PedalBrake = v;
+            if (isGas)
+                GameInput.PedalGas = v;
+            else
+                GameInput.PedalBrake = v;
             transform.localScale = _base * (v > 0 ? 0.92f : 1f);
-            if (image != null) image.color = v > 0 ? new Color(0.85f, 0.85f, 0.85f, 1f) : Color.white;
+            if (image != null)
+                image.color = v > 0 ? new Color(0.85f, 0.85f, 0.85f, 1f) : Color.white;
         }
 
+        // Parmak değince basılır, kalkınca ya da kayınca bırakılır
         public void OnPointerDown(PointerEventData e) => Set(1f);
+
         public void OnPointerUp(PointerEventData e) => Set(0f);
+
         public void OnPointerExit(PointerEventData e) => Set(0f);
+
         void OnDisable() => Set(0f);
     }
 }

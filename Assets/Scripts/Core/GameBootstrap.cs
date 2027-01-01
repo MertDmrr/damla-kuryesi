@@ -11,6 +11,7 @@ namespace DamlaKuryesi
     {
         static GameBootstrap _instance;
 
+        // Açılışta fizik hassasiyetini, kare hızını ve kayıtlı ayarları uygular
         void Awake()
         {
             if (_instance != null && _instance != this)
@@ -20,6 +21,7 @@ namespace DamlaKuryesi
             }
             _instance = this;
             DontDestroyOnLoad(gameObject);
+            Loc.Watch();
 
             // Fizik: su damlaları için daha sık ve hassas adım
             Time.fixedDeltaTime = 1f / 60f;
@@ -29,7 +31,8 @@ namespace DamlaKuryesi
             Application.targetFrameRate = 60;
 #endif
             var d = SaveSystem.Data;
-            if (d.quality >= 0 && d.quality < QualitySettings.names.Length) QualitySettings.SetQualityLevel(d.quality, true);
+            if (d.quality >= 0 && d.quality < QualitySettings.names.Length)
+                QualitySettings.SetQualityLevel(d.quality, true);
 #if !UNITY_WEBGL && !UNITY_EDITOR
             Screen.fullScreen = d.fullscreen;
 #endif

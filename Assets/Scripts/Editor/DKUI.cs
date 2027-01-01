@@ -9,9 +9,11 @@ namespace DamlaKuryesi.EditorTools
     /// <summary>Editörde arayüz kurmak için yardımcı fonksiyonlar (sahne kurulum aracı kullanır).</summary>
     public static class DKUI
     {
-        public static Font TitleFont, BodyFont;
+        public static Font TitleFont, BodyFont; // Başlık ve metin yazı tipi
         static Dictionary<string, Sprite> _sprites;
 
+        // RENKLER
+        // Oyunun bütün ekranlarında kullanılan renkler
         public static readonly Color Navy = Hex("0A2A4A");
         public static readonly Color Blue = Hex("1565C0");
         public static readonly Color Aqua = Hex("29B6F6");
@@ -21,6 +23,7 @@ namespace DamlaKuryesi.EditorTools
         public static readonly Color Cream = Hex("FFF8E7");
         public static readonly Color Light = Hex("E3F2FD");
 
+        // "0A2A4A" gibi bir kodu renge çevirir
         public static Color Hex(string h, float a = 1f)
         {
             ColorUtility.TryParseHtmlString("#" + h, out var c);
@@ -28,6 +31,7 @@ namespace DamlaKuryesi.EditorTools
             return c;
         }
 
+        // Yazı tiplerini ve görselleri bir kez yükler
         public static void LoadAssets()
         {
             TitleFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/Baloo2_800ExtraBold.ttf");
@@ -37,29 +41,39 @@ namespace DamlaKuryesi.EditorTools
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-                if (s != null) _sprites[System.IO.Path.GetFileNameWithoutExtension(path)] = s;
+                if (s != null)
+                    _sprites[System.IO.Path.GetFileNameWithoutExtension(path)] = s;
             }
         }
 
+        // Görseli adıyla bulur
         public static Sprite S(string name)
         {
-            if (_sprites == null) LoadAssets();
-            if (_sprites.TryGetValue(name, out var s)) return s;
+            if (_sprites == null)
+                LoadAssets();
+            if (_sprites.TryGetValue(name, out var s))
+                return s;
             Debug.LogWarning("[DamlaKuryesi] Sprite bulunamadı: " + name);
             return null;
         }
 
-        // ------------------------------------------------------------ temel
+        // TEMEL PARÇALAR
+        // Bu kısımdaki kodlar boş nesne, tuval, görsel ve yazı için
+        // Boş bir arayüz nesnesi açar
         public static GameObject Obj(string name, Transform parent, params System.Type[] comps)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = 5;
-            if (parent != null) go.transform.SetParent(parent, false);
-            foreach (var c in comps) go.AddComponent(c);
+            if (parent != null)
+                go.transform.SetParent(parent, false);
+            foreach (var c in comps)
+                go.AddComponent(c);
             return go;
         }
 
+        // Nesnenin yerini ve boyunu tutan bileşen
         public static RectTransform RT(Component c) => c.GetComponent<RectTransform>();
+
         public static RectTransform RT(GameObject g) => g.GetComponent<RectTransform>();
 
         /// <summary>Tek noktaya sabitle. anchor (0..1), konum ve boyut piksel.</summary>
@@ -72,6 +86,7 @@ namespace DamlaKuryesi.EditorTools
             return rt;
         }
 
+        // Nesneyi üst öğeyi kaplayacak şekilde yayar
         public static RectTransform Stretch(RectTransform rt, float left = 0, float right = 0, float top = 0, float bottom = 0)
         {
             rt.anchorMin = Vector2.zero;
@@ -82,6 +97,7 @@ namespace DamlaKuryesi.EditorTools
             return rt;
         }
 
+        // Arayüz tuvali oluşturur
         public static Canvas MakeCanvas(string name, int order)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -97,6 +113,7 @@ namespace DamlaKuryesi.EditorTools
             return c;
         }
 
+        // Tıklamaları algılayan nesneyi ekler
         public static void MakeEventSystem()
         {
             var es = new GameObject("EventSystem", typeof(EventSystem));
@@ -109,6 +126,7 @@ namespace DamlaKuryesi.EditorTools
 #endif
         }
 
+        // Ekrana görsel koyar
         public static Image Img(Transform parent, string name, string sprite, Color color, bool sliced = false)
         {
             var go = Obj(name, parent, typeof(Image));
@@ -116,12 +134,26 @@ namespace DamlaKuryesi.EditorTools
             img.sprite = string.IsNullOrEmpty(sprite) ? null : S(sprite);
             img.color = color;
             img.raycastTarget = false;
-            if (sliced) { img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1f; }
+            if (sliced)
+            {
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
+            }
             return img;
         }
 
+        // Dolup boşalan çubuk ya da yay
         public static Image Filled(Transform parent, string name, string sprite, Color color, Image.FillMethod method, int origin)
         {
+            // Yatay çubuklar: yuvarlak uçlu maske içinde düz dolgu (uçlar esneyip bozulmaz)
+            if (sprite == "bar_fill")
+            {
+                var clip = Img(parent, name + "Maske", sprite, Color.white, true);
+                Stretch(RT(clip));
+                clip.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                parent = clip.transform;
+                sprite = "white";
+            }
             var img = Img(parent, name, sprite, color);
             img.type = Image.Type.Filled;
             img.fillMethod = method;
@@ -130,7 +162,9 @@ namespace DamlaKuryesi.EditorTools
             return img;
         }
 
-        public static Text Txt(Transform parent, string name, string text, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter, bool title = false)
+        // Ekrana yazı koyar
+        public static Text Txt(Transform parent, string name, string text, int size, Color color,
+            TextAnchor align = TextAnchor.MiddleCenter, bool title = false)
         {
             var go = Obj(name, parent, typeof(Text));
             var t = go.GetComponent<Text>();
@@ -147,6 +181,7 @@ namespace DamlaKuryesi.EditorTools
             return t;
         }
 
+        // Yazıya kenar çizgisi ekler
         public static void AddOutline(Graphic g, Color c, float d = 2f)
         {
             var o = g.gameObject.AddComponent<Outline>();
@@ -154,6 +189,7 @@ namespace DamlaKuryesi.EditorTools
             o.effectDistance = new Vector2(d, -d);
         }
 
+        // Yazıya gölge ekler
         public static void AddShadow(Graphic g, Color c, float d = 3f)
         {
             var o = g.gameObject.AddComponent<Shadow>();
@@ -194,12 +230,15 @@ namespace DamlaKuryesi.EditorTools
                 var t = Txt(go.transform, "Yazi", label, fontSize, tc, TextAnchor.MiddleCenter, true);
                 var rt = RT(t);
                 Stretch(rt, string.IsNullOrEmpty(icon) ? 10 : 30 + iconSize, 10, 0, 6);
-                if (tc == Color.white) AddShadow(t, new Color(0, 0, 0, 0.25f), 2f);
+                if (tc == Color.white)
+                    AddShadow(t, new Color(0, 0, 0, 0.25f), 2f);
             }
             return b;
         }
 
-        public static Button IconButton(Transform parent, string name, string bgSprite, string icon, float size, Color? iconColor = null)
+        // Yalnız simgeli düğme
+        public static Button IconButton(Transform parent, string name, string bgSprite, string icon, float size,
+            Color? iconColor = null)
         {
             var go = Obj(name, parent, typeof(Image), typeof(Button), typeof(UIButtonFX));
             var img = go.GetComponent<Image>();
@@ -210,7 +249,8 @@ namespace DamlaKuryesi.EditorTools
             var b = go.GetComponent<Button>();
             b.targetGraphic = img;
             var ic = Img(go.transform, "Ikon", icon, iconColor ?? Color.white);
-            Place(RT(ic), new Vector2(0.5f, 0.5f), new Vector2(0, bgSprite == "circle" ? 0 : 3), new Vector2(size * 0.52f, size * 0.52f));
+            Place(RT(ic), new Vector2(0.5f, 0.5f), new Vector2(0, bgSprite == "circle" ? 0 : 3),
+                new Vector2(size * 0.52f, size * 0.52f));
             return b;
         }
 
@@ -234,8 +274,11 @@ namespace DamlaKuryesi.EditorTools
 
             var header = Img(win.transform, "Baslik", "panel_header", headerColor, true);
             var hrt = RT(header);
-            hrt.anchorMin = new Vector2(0, 1); hrt.anchorMax = new Vector2(1, 1); hrt.pivot = new Vector2(0.5f, 1);
-            hrt.offsetMin = new Vector2(10, -104); hrt.offsetMax = new Vector2(-10, -10);
+            hrt.anchorMin = new Vector2(0, 1);
+            hrt.anchorMax = new Vector2(1, 1);
+            hrt.pivot = new Vector2(0.5f, 1);
+            hrt.offsetMin = new Vector2(10, -104);
+            hrt.offsetMax = new Vector2(-10, -10);
             var ht = Txt(header.transform, "BaslikYazi", title, 50, Color.white, TextAnchor.MiddleCenter, true);
             Stretch(RT(ht), 90, 90, 0, 6);
             AddShadow(ht, new Color(0, 0, 0, 0.25f));
@@ -252,6 +295,7 @@ namespace DamlaKuryesi.EditorTools
             return panel;
         }
 
+        // Kaydırma çubuğu
         public static Slider MakeSlider(Transform parent, string name, Vector2 size)
         {
             var go = Obj(name, parent, typeof(Slider));
@@ -262,23 +306,30 @@ namespace DamlaKuryesi.EditorTools
             Stretch(RT(fillArea), 6, 22, 12, 12);
             var fill = Img(fillArea.transform, "Dolgu", "bar_fill", Aqua, true);
             var frt = RT(fill);
-            frt.anchorMin = new Vector2(0, 0); frt.anchorMax = new Vector2(0, 1); frt.sizeDelta = new Vector2(16, 0);
+            frt.anchorMin = new Vector2(0, 0);
+            frt.anchorMax = new Vector2(0, 1);
+            frt.sizeDelta = new Vector2(16, 0);
             var handleArea = Obj("HandleArea", go.transform);
             Stretch(RT(handleArea), 20, 20, 3, 3);
             var handle = Img(handleArea.transform, "Tutamak", "circle", Color.white);
             handle.raycastTarget = true;
             var hrt = RT(handle);
-            hrt.anchorMin = new Vector2(0, 0); hrt.anchorMax = new Vector2(0, 1); hrt.sizeDelta = new Vector2(46, 0);
+            hrt.anchorMin = new Vector2(0, 0);
+            hrt.anchorMax = new Vector2(0, 1);
+            hrt.sizeDelta = new Vector2(46, 0);
             AddOutline(handle, Hex("1565C0"), 3);
             var s = go.GetComponent<Slider>();
             s.fillRect = frt;
             s.handleRect = hrt;
             s.targetGraphic = handle;
             s.direction = Slider.Direction.LeftToRight;
-            s.minValue = 0; s.maxValue = 1; s.value = 0.7f;
+            s.minValue = 0;
+            s.maxValue = 1;
+            s.value = 0.7f;
             return s;
         }
 
+        // Açma kapama kutusu
         public static Toggle MakeToggle(Transform parent, string name)
         {
             var go = Obj(name, parent, typeof(Toggle));
@@ -302,14 +353,20 @@ namespace DamlaKuryesi.EditorTools
             Place(RT(row), new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(width, 76), new Vector2(0.5f, 1f));
             var t = Txt(row.transform, "Etiket", label, 34, Navy, TextAnchor.MiddleLeft, true);
             var trt = RT(t);
-            trt.anchorMin = new Vector2(0, 0); trt.anchorMax = new Vector2(0.45f, 1); trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
+            trt.anchorMin = new Vector2(0, 0);
+            trt.anchorMax = new Vector2(0.45f, 1);
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
             var slot = Obj("Kontrol", row.transform);
             controlSlot = RT(slot);
-            controlSlot.anchorMin = new Vector2(0.45f, 0); controlSlot.anchorMax = new Vector2(1, 1);
-            controlSlot.offsetMin = Vector2.zero; controlSlot.offsetMax = Vector2.zero;
+            controlSlot.anchorMin = new Vector2(0.45f, 0);
+            controlSlot.anchorMax = new Vector2(1, 1);
+            controlSlot.offsetMin = Vector2.zero;
+            controlSlot.offsetMax = Vector2.zero;
             return RT(row);
         }
 
+        // Kaydırılabilir alan
         public static ScrollRect Scroll(Transform parent, string name, out RectTransform content)
         {
             var go = Obj(name, parent, typeof(Image), typeof(ScrollRect));
@@ -321,10 +378,16 @@ namespace DamlaKuryesi.EditorTools
             vp.GetComponent<Image>().color = new Color(1, 1, 1, 0.001f);
             var c = Obj("Content", vp.transform, typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             content = RT(c);
-            content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1); content.pivot = new Vector2(0.5f, 1);
-            content.offsetMin = new Vector2(0, 0); content.offsetMax = new Vector2(0, 0);
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = new Vector2(1, 1);
+            content.pivot = new Vector2(0.5f, 1);
+            content.offsetMin = new Vector2(0, 0);
+            content.offsetMax = new Vector2(0, 0);
             var vl = c.GetComponent<VerticalLayoutGroup>();
-            vl.childControlHeight = true; vl.childControlWidth = true; vl.childForceExpandHeight = false; vl.childForceExpandWidth = true;
+            vl.childControlHeight = true;
+            vl.childControlWidth = true;
+            vl.childForceExpandHeight = false;
+            vl.childForceExpandWidth = true;
             vl.padding = new RectOffset(10, 30, 10, 30);
             vl.spacing = 14;
             c.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
